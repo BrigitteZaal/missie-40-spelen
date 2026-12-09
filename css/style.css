@@ -263,7 +263,7 @@ picture{display:contents}
 .cinema .x{color:white;background:#2c1b15a8}
 .cinema-frame{width:100%;background:#291e18;display:grid;place-items:center}
 .cinema-frame{position:relative}
-.start-voice{position:absolute;bottom:15%;z-index:2;box-shadow:0 4px 20px #25180755}
+.film-play{position:absolute;border:0;border-radius:50%;width:48px;height:48px;color:white;background:#211917bc;font-size:20px;cursor:pointer}.film-play[hidden]{display:none}
 .cinema video{width:100%;max-height:calc(100dvh - 132px);object-fit:contain;display:block}
 .cinema .ghost{color:#f7e9d8}.cinema .row{margin:0 12px}
 @media(prefers-reduced-motion:no-preference){

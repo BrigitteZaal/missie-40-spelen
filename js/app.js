@@ -126,6 +126,7 @@ function reveal(key,title){
   save();
   const p=openPanel(`<p class="eyebrow">Aan tafel gevonden</p><h2>${esc(title)}</h2>${key in ANSWER?`<div class="coin">${ANSWER[key]}</div>`:`<p class="wish">${WISH[key]}</p>`}<button class="btn gold" id="back">Naar de tafel</button>`);
   confetti();
+  if(first && allDone()) $('#back',p).textContent='Bekijk Bens boodschap';
   $('#back',p).onclick=closePanel;
   onClose=()=>{ refreshTable(); const sl=$('.slot[data-k="'+key+'"]'); if(sl){ sl.classList.remove('filled'); void sl.offsetWidth; sl.classList.add('filled'); }
     if(first && allDone()) openVideo(); };
@@ -417,22 +418,24 @@ function finish(){
 
 /* ---------- video + cadeau ---------- */
 function openVideo(){
-  const p=openPanel(`<div class="cinema-frame"><video id="v" src="assets/ben-aan-tafel.mp4?v=stem2" poster="assets/ben-aan-tafel.jpg" aria-label="Ben spreekt Sanne toe op tafel. Na zijn boodschap lichten drie voorwerpen om de beurt op." controls playsinline preload="auto"></video><button class="btn gold start-voice" id="startvoice">Speel met geluid</button></div>
-    <div class="row"><button class="btn ghost" id="voiceOnly" aria-expanded="false">Geen geluid? Luister naar Ben</button><button class="btn ghost" id="relight" hidden>Bekijk de hint nog eens</button><button class="btn gold" id="next">Verder</button></div>
-    <div id="audioHelp" hidden><audio id="speech" controls preload="none" aria-label="Bens felicitatie" src="assets/bens-felicitatie.mp3"></audio></div>`,'cinema');
+  const p=openPanel(`<div class="cinema-frame"><video id="v" src="assets/ben-aan-tafel.mp4?v=stem2" poster="assets/ben-aan-tafel.jpg" playsinline preload="auto" tabindex="0" role="button" aria-label="Bens boodschap pauzeren"></video><button class="film-play" id="filmplay" aria-label="Bens boodschap afspelen" hidden>▶</button></div>
+    <div class="row"><button class="btn ghost" id="relight" hidden>Bekijk de hint nog eens</button><button class="btn gold" id="next">Verder</button></div>`,'cinema');
   document.body.classList.add('camera-turn');
-  const v=$('#v',p),start=$('#startvoice',p);
-  start.onclick=()=>{v.muted=false;v.volume=1;v.play().catch(()=>{start.hidden=false;});};
-  const speech=$('#speech',p),voiceOnly=$('#voiceOnly',p);
-  voiceOnly.onclick=()=>{v.pause();$('#audioHelp',p).hidden=false;voiceOnly.setAttribute('aria-expanded','true');speech.currentTime=0;speech.play().catch(()=>{});};
-  speech.onplay=()=>v.pause();
-  v.onplaying=()=>{speech.pause();start.hidden=true;};
-  const clean=()=>{speech.pause();v.ontimeupdate=null;v.onended=null;document.body.classList.remove('camera-turn');};
+  const v=$('#v',p),play=$('#filmplay',p);
+  const resume=()=>{v.play().catch(()=>{if(v.isConnected && v.paused)play.hidden=false;});};
+  v.onplaying=()=>{play.hidden=true;v.setAttribute('aria-label','Bens boodschap pauzeren');};
+  v.onpause=()=>{play.hidden=false;v.setAttribute('aria-label','Bens boodschap afspelen');};
+  const toggle=()=>{if(v.paused)resume();else v.pause();};
+  v.onclick=toggle;play.onclick=resume;
+  v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle();}};
+  const clean=()=>{v.ontimeupdate=null;v.onended=null;v.onpause=null;document.body.classList.remove('camera-turn');};
   onClose=clean;
   v.ontimeupdate=()=>{if(v.currentTime>=10)$('#relight',p).hidden=false;};
   v.onended=()=>{$('#relight',p).hidden=false;};
-  $('#relight',p).onclick=()=>{v.currentTime=9.9;v.play().catch(()=>{});};
+  $('#relight',p).onclick=()=>{v.currentTime=9.9;resume();};
   $('#next',p).onclick=()=>{v.pause();closePanel();S.finale==='klaar'?openKistje():openFinale();};
+  // Keep play() on the same trusted click as opening the finale, before any await or timer.
+  v.defaultMuted=false;v.muted=false;v.volume=1;resume();
 }
 function openKistje(){
   const p=openPanel(`<h2>Het kistje</h2><p class=\"lead\">Open het met de code. Staat het open?</p><div class=\"row\"><button class=\"btn gold\" id=\"ja\">Ja, open</button></div>`);
@@ -447,16 +450,16 @@ function fmtDate(iso){
 function openGift(){
   const allowed=[...(CFG.datums||[]),'later'];
   S.datums=S.datums.filter(d=>allowed.includes(d));
-  const photos=[['zwem1',-4],['lift',3],['efteling2',-2],['voltage',4],['zwem2',-3]];
+  const photos=[['springkasteel','Het roze springkasteel',-4],['ballenbad','Het blauwe ballenbad',3],['grijpautomaten','De roze grijpautomaten',-2],['glijbaan','In een bad vol gekleurde balletjes',4],['bubbels','Een kamer vol glanzende bubbels',-3]];
   const chips=(CFG.datums||[]).map(d=>{const f=fmtDate(d);return `<button class="chip ${S.datums.includes(d)?'on':''}" data-d="${d}"><small>${f.dag}</small><b>${f.num}</b><small>${f.mnd}</small></button>`}).join('');
   const p=openPanel(`
-    <p class="eyebrow">Jullie cadeau</p>
+    <p class="eyebrow">Ons cadeau voor jou</p>
     <h2>WONDR Experience Amsterdam</h2>
-    <div class="photos">${photos.map(([n,r])=>`<figure style="--r:${r}deg"><img src="assets/photos/${n}.jpg" alt="" loading="lazy"></figure>`).join('')}</div>
+    <div class="photos">${photos.map(([n,alt,r])=>`<figure style="--r:${r}deg"><img src="assets/wondr/${n}.webp" alt="${alt} bij WONDR Amsterdam"></figure>`).join('')}</div>
     <p class="lead">Wanneer kun jij in 2027?</p>
     <div class="dates">${chips}<button class="chip ${S.datums.includes('later')?'on':''}" data-d="later">Of later…</button></div>
     <div id="wa-draft" class="wa-draft" hidden><label for="wa-text">Jouw bericht aan escaperoom / kruidvat</label><textarea id="wa-text" rows="4"></textarea><p>Kies in WhatsApp de groep <b>escaperoom / kruidvat</b> en tik zelf op versturen.</p><button class="btn" id="share">Open WhatsApp</button></div>
-    <p class="place"><a href="${esc(CFG.wondrLink)}" target="_blank" rel="noopener">Meeuwenlaan 88, Amsterdam</a></p>`);
+    <p class="place"><a href="${esc(CFG.wondrLink)}" target="_blank" rel="noopener">Meeuwenlaan 88, Amsterdam</a> · <a href="https://wondrexperience.com/ams/wondr-experience/" target="_blank" rel="noopener">Foto’s: WONDR</a></p>`);
   const share=$('#share',p),draft=$('#wa-draft',p),message=$('#wa-text',p);
   function prepare(){
     draft.hidden=!S.datums.length;
