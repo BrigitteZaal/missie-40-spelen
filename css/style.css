@@ -247,6 +247,10 @@ picture{display:contents}
 .order-slip select,.picks button{font:inherit;border:1px solid #bcaa96;background:#fffcf6;color:var(--ink);border-radius:8px;padding:9px}
 .wish{font:500 clamp(20px,4vw,27px)/1.45 var(--font-display);max-width:30ch}
 .panel.logic{width:min(720px,100%);align-items:stretch}
+.cake-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:4px;list-style:none;margin:0;padding:12px 5px 9px;border-radius:12px;border:1px solid #d5bd98;background:linear-gradient(115deg,#f7eddb,#efddbe);box-shadow:inset 0 0 0 3px #fff5e3}
+.cake-tray li{display:grid;justify-items:center;gap:4px;min-width:0;font:600 clamp(10px,2.7vw,15px) var(--font-body);color:#4d3130}
+.cake-tray img{width:min(100%,100px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(1px 3px 2px #4320163b)}
+.wa-draft{width:min(100%,420px);display:grid;gap:9px;text-align:left}.wa-draft[hidden]{display:none}.wa-draft label{font-weight:600}.wa-draft textarea{box-sizing:border-box;width:100%;padding:12px;font:inherit;color:var(--ink);background:#fffaf0;border:1px solid #c5b394;border-radius:10px;resize:vertical}.wa-draft p{font-size:14px}.wa-draft .btn{justify-self:center}
 .logic-clues{text-align:left;line-height:1.45;padding:14px 14px 14px 40px;background:#fff9ed;border:1px solid #d6c6ae;border-radius:12px}
 .logic-clues li+li{margin-top:5px}
 .receipt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

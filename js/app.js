@@ -347,7 +347,8 @@ function openPastry(){
     'Brigittes taartje staat links van dat van Sanne van Erp.',
     'Brigitte kiest niet een van de twee buitenste taartjes.',
     'De taartjes van Deborah en Sanne van Erp staan naast elkaar.'];
-  const p=openPanel(`<p class="eyebrow">Petit patisserie</p><h2>Van wie is welk taartje?</h2><p>De vier taartjes staan op een rij. De namen zijn van de bon geveegd. Zet bij elk taartje één vriendin.</p>
+  const p=openPanel(`<p class="eyebrow">Petit patisserie</p><h2>Van wie is welk taartje?</h2><p>Zo staan ze in de vitrine, van links naar rechts. Welk taartje is voor wie?</p>
+    <ol class="cake-tray" aria-label="De volgorde van de taartjes">${cakes.map((c,i)=>`<li><img src="assets/taartje-${i+1}.webp" alt=""><span>${i+1}. ${c}</span></li>`).join('')}</ol>
     <ol class="logic-clues">${clues.map(c=>'<li>'+c+'</li>').join('')}</ol>
     <div class="order-slip">${cakes.map((c,i)=>`<label><span>${i+1}. ${c}</span><select data-entry="${i}"><option value="">Wie?</option>${names.map((n,j)=>'<option value="'+j+'">'+n+'</option>').join('')}</select></label>`).join('')}</div>
     <p id="feedback" role="status"></p><button class="btn" id="check">Serveer</button>`,'logic');
@@ -454,18 +455,25 @@ function openGift(){
     <div class="photos">${photos.map(([n,r])=>`<figure style="--r:${r}deg"><img src="assets/photos/${n}.jpg" alt="" loading="lazy"></figure>`).join('')}</div>
     <p class="lead">Wanneer kun jij in 2027?</p>
     <div class="dates">${chips}<button class="chip ${S.datums.includes('later')?'on':''}" data-d="later">Of later…</button></div>
-    <button class="btn" id="share" ${S.datums.length?'':'disabled'}>Deel in de groep</button>
+    <div id="wa-draft" class="wa-draft" hidden><label for="wa-text">Jouw bericht aan escaperoom / kruidvat</label><textarea id="wa-text" rows="4"></textarea><p>Kies in WhatsApp de groep <b>escaperoom / kruidvat</b> en tik zelf op versturen.</p><button class="btn" id="share">Open WhatsApp</button></div>
     <p class="place"><a href="${esc(CFG.wondrLink)}" target="_blank" rel="noopener">Meeuwenlaan 88, Amsterdam</a></p>`);
-  const share=$('#share',p);
+  const share=$('#share',p),draft=$('#wa-draft',p),message=$('#wa-text',p);
+  function prepare(){
+    draft.hidden=!S.datums.length;
+    const dates=S.datums.filter(d=>d!=='later').map(d=>new Intl.DateTimeFormat('nl-NL',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d+'T12:00:00')));
+    const when=dates.length?'Voor WONDR kan ik op '+new Intl.ListFormat('nl-NL').format(dates)+'.'+(S.datums.includes('later')?' Een latere datum kan ook.':''):'Zullen we voor WONDR een latere datum prikken?';
+    message.value='Lieve meiden, wat een leuk cadeau! '+when+' Liefs, Sanne';
+    share.disabled=false;
+  }
+  prepare();
+  message.oninput=()=>{share.disabled=!message.value.trim();};
   $$('.chip',p).forEach(c=>c.onclick=()=>{
     const d=c.dataset.d; const i=S.datums.indexOf(d);
     if(i>=0) S.datums.splice(i,1); else S.datums.push(d);
-    S.datums.sort(); save(); c.classList.toggle('on'); share.disabled=!S.datums.length;
+    S.datums.sort(); save(); c.classList.toggle('on'); prepare();
   });
   share.onclick=()=>{
-    const dates=S.datums.filter(d=>d!=='later');
-    const txt='Missie 40 volbracht. '+(dates.length?'Ik kan op: '+dates.map(d=>fmtDate(d).lang+' 2027').join(', ')+'.':'')+(S.datums.includes('later')?(dates.length?' Een latere datum kan ook.':'Ik kies graag een latere datum.'):'');
-    window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
+    window.open('https://wa.me/?text='+encodeURIComponent(message.value.trim()),'_blank','noopener');
   };
 }
 
