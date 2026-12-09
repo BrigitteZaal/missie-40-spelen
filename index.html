@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Missie 40</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23c9a24b%27/%3E%3Ctext x=%2732%27 y=%2744%27 text-anchor=%27middle%27 font-family=%27Georgia%27 font-size=%2730%27 font-weight=%27bold%27 fill=%27%234a2a10%27%3E40%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<main id="stage" hidden>
+  <picture><source media="(max-aspect-ratio: 7/10)" srcset="assets/table-portrait.jpg"><img id="table" src="assets/table.jpg" alt="Een gedekte koffietafel van bovenaf, met bloemen in een glazen bol, koffie en nagerechtjes" draggable="false"></picture>
+  <button class="hot" id="hot-V" aria-label="De bloemen in de glazen bol"></button>
+  <button class="hot" id="hot-R" aria-label="Het koffiekopje"></button>
+  <button class="hot" id="hot-K" aria-label="De speelkaarten"></button>
+  <button class="hot" id="hot-P" data-open="P" aria-label="Petit patisserie"></button>
+  <button class="hot" id="hot-T" data-open="T" aria-label="De tiramisu"></button>
+  <button class="hot" id="hot-S" data-open="S" aria-label="Het servet"></button>
+  <div id="hitster-row"></div>
+  <button id="finale" aria-label="Laatste opdracht" hidden></button>
+</main>
+
+<aside id="pill" hidden aria-label="Gevonden cijfers"></aside>
+
+<section id="login" class="screen">
+  <form class="login-card" id="login-form" autocomplete="off">
+    <p class="eyebrow">Missie 40</p>
+    <h1>Hoi Sanne</h1>
+    <p class="lead">Typ je meisjesnaam om binnen te komen.</p>
+    <input id="login-input" type="text" inputmode="text" autocapitalize="off" spellcheck="false" aria-label="Meisjesnaam" placeholder="Meisjesnaam">
+    <button class="btn" type="submit">Open</button>
+  </form>
+</section>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-back"></div>
+  <section class="panel" id="panel" role="dialog" aria-modal="true"></section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
