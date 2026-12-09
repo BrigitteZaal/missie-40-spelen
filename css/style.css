@@ -9,6 +9,7 @@
   --font-display:'Fraunces',Georgia,'Times New Roman',serif;
   --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
+#kaartform{display:grid;gap:12px;width:min(100%,320px);text-align:left}#kaartform label{font-weight:600}#kaartform input{width:100%;font:inherit;padding:12px;border:1px solid #bca88f;border-radius:10px;background:#fffcf6;color:var(--ink)}#kaartfeedback{font-size:14px;color:var(--plum)}#kaartfeedback:empty{display:none}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -190,6 +191,7 @@ video{flex:1;min-width:0;width:100%;border-radius:16px;background:#000;max-heigh
 .bordje{flex:none;align-self:center;writing-mode:vertical-rl;text-orientation:upright;padding:14px 8px;border-radius:10px;border:1.5px solid rgba(233,164,109,.55);color:rgba(233,164,109,.9);font:600 15px var(--font-display);letter-spacing:.5em;background:rgba(233,164,109,.07);text-align:center}
 @media (max-width:640px){.vwrap{flex-direction:column}.bordje{writing-mode:horizontal-tb;transform:none;align-self:flex-end;padding:6px 12px;letter-spacing:.45em}}
 .photos{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:6px 0}
+.vriendinnenportret{width:min(100%,360px);height:auto;flex-shrink:0;border-radius:8px;box-shadow:0 4px 12px rgba(40,16,26,.14)}
 .photos figure{background:#fffdf8;padding:6px 6px 16px;border-radius:3px;box-shadow:0 6px 14px rgba(40,16,26,.25);width:clamp(84px,17vw,128px);transform:rotate(var(--r))}
 .photos img{width:100%;aspect-ratio:1;object-fit:cover}
 .dates{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}

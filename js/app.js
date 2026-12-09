@@ -461,8 +461,18 @@ function openVideo(){
   resume();
 }
 function openKistje(){
-  const p=openPanel(`<h2>Het kistje</h2><p class=\"lead\">Open het met de code. Staat het open?</p><div class=\"row\"><button class=\"btn gold\" id=\"ja\">Ja, open</button></div>`);
-  $('#ja',p).onclick=openGift;
+  const p=openPanel(`<p class="eyebrow">Het kistje</p><h2>Nog één woord</h2><p class="lead">Open het kistje met je drie cijfers. Welk woord staat er achter op je cadeaukaart?</p><form id="kaartform"><label for="kaartwoord">Wachtwoord van de kaart</label><input id="kaartwoord" required autocomplete="off" autocapitalize="none" spellcheck="false"><p id="kaartfeedback" role="status"></p><button class="btn gold" type="submit">Open de laatste pagina</button></form>`);
+  const form=$('#kaartform',p),input=$('#kaartwoord',p),feedback=$('#kaartfeedback',p);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const word=input.value.trim().toLowerCase();
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(word));
+    if(!form.isConnected)return;
+    if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')==='9a678eec124a7a276ffcf570eaa667e21cfbb846985852ed677e75767a55b868'){
+      openGift();return;
+    }
+    feedback.textContent='Dat is niet het woord op de kaart. Kijk nog eens op de achterkant.';input.select();
+  };
 }
 function fmtDate(iso){
   const d=new Date(iso+'T12:00:00');
@@ -478,6 +488,7 @@ function openGift(){
   const p=openPanel(`
     <p class="eyebrow">Ons cadeau voor jou</p>
     <h2>WONDR Experience Amsterdam</h2>
+    <img class="vriendinnenportret" src="assets/vier-vriendinnen.webp" width="900" height="525" alt="Jullie vieren als vrolijke animatiefiguren, net als op het kaartje uit het kistje.">
     <div class="photos">${photos.map(([n,alt,r])=>`<figure style="--r:${r}deg"><img src="assets/wondr/${n}.webp" alt="${alt} bij WONDR Amsterdam"></figure>`).join('')}</div>
     <p class="lead">Wanneer kun jij in 2027?</p>
     <div class="dates">${chips}<button class="chip ${S.datums.includes('later')?'on':''}" data-d="later">Of later…</button></div>
