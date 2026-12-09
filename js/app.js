@@ -12,7 +12,17 @@ try{
   const m=location.hash.match(/^#p=(.+)$/);
   const raw=m?decodeURIComponent(escape(atob(m[1]))):null;
   const saved=JSON.parse(raw||'{}');
-  S = Object.assign({},def,saved.version===2?saved:{});
+  S = {...def,done:{},digits:{},datums:[]};
+  if(saved?.version===2){
+    for(const k of ['login','intro','kwon']) S[k]=saved[k]===true;
+    for(const k of 'VRHKPTS') if(saved.done?.[k]===true) S.done[k]=true;
+    for(const [k,v] of Object.entries({V:8,H:5,P:4})) if(S.done[k]) S.digits[k]=v;
+    if(saved.finale==='klaar') S.finale='klaar';
+    if(Array.isArray(saved.datums)) S.datums=[...(CFG.datums||[]),'later'].filter(d=>saved.datums.includes(d));
+    if(Number.isSafeInteger(saved.cardRound)&&saved.cardRound>=0) S.cardRound=saved.cardRound;
+    if(Array.isArray(saved.cakeNames)) S.cakeNames=saved.cakeNames.slice(0,4).map(v=>typeof v==='string'&&/^[0-3]$/.test(v)?v:'');
+    if(Array.isArray(saved.servetGevonden)) S.servetGevonden=[...new Set(saved.servetGevonden.filter(n=>Number.isSafeInteger(n)&&n>=0&&n<5))];
+  }
 }catch(e){ S = Object.assign({},def); }
 if(location.hash==='#reset'){ S=Object.assign({},def); try{history.replaceState(null,'',location.pathname)}catch(e){} }
 function save(){
