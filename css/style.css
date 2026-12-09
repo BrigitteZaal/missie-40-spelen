@@ -259,17 +259,16 @@ picture{display:contents}
 .receipt label{font-size:13px;text-align:left;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;margin-top:5px}
 .receipt select{font:inherit;min-width:0;color:var(--ink);background:#fffaf0;border:1px solid #c9b797;border-radius:5px;padding:7px 2px}
 @media(max-width:520px){.receipt{grid-template-columns:1fr}.receipt label{grid-template-columns:60px 1fr}.logic-clues{font-size:15px}}
-.panel.cinema{background:#251a18;width:min(940px,100%);padding:0 0 14px;overflow:auto;gap:12px}
+.camera-turn #modal{padding:0;display:block}.camera-turn .modal-back{display:none}
+.panel.cinema{position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;background:transparent;padding:0;overflow:hidden;gap:0;box-shadow:none;border:0;border-radius:0;animation:none}
 .cinema .x{color:white;background:#2c1b15a8}
-.cinema-frame{width:100%;background:#291e18;display:grid;place-items:center}
+.cinema-frame{width:100%;height:100%;display:grid;place-items:center}
 .cinema-frame{position:relative}
 .film-play{position:absolute;border:0;border-radius:50%;width:48px;height:48px;color:white;background:#211917bc;font-size:20px;cursor:pointer}.film-play[hidden]{display:none}
-.cinema video{width:100%;max-height:calc(100dvh - 132px);object-fit:contain;display:block}
-.cinema .ghost{color:#f7e9d8}.cinema .row{margin:0 12px}
+.cinema video{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;object-fit:cover;display:block}
+.cinema .ghost{color:#fff9f0;background:#342119bb;border-color:#fff8}.cinema .row{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));gap:7px}.cinema .row .btn{font-size:14px;padding:8px 14px}
 @media(prefers-reduced-motion:no-preference){
- .camera-turn #stage{animation:dolly 1.05s ease-in-out both;transform-origin:54% 60%}
- .camera-turn .modal-back{animation:cinematint 1.1s both}
- .camera-turn .cinema{animation:cinemain 1.08s both}
+ .camera-turn .cinema{animation:fadein .32s ease-out both}
  @keyframes dolly{from{transform:translate(-50%,-50%)}to{transform:translate(-50%,-50%) perspective(1000px) rotateZ(-6deg) rotateX(27deg) scale(1.23)}}
  @keyframes cinematint{0%,30%{opacity:0}100%{opacity:1}}
  @keyframes cinemain{0%,35%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}

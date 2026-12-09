@@ -418,24 +418,47 @@ function finish(){
 
 /* ---------- video + cadeau ---------- */
 function openVideo(){
-  const p=openPanel(`<div class="cinema-frame"><video id="v" src="assets/ben-aan-tafel.mp4?v=stem2" poster="assets/ben-aan-tafel.jpg" playsinline preload="auto" tabindex="0" role="button" aria-label="Bens boodschap pauzeren"></video><button class="film-play" id="filmplay" aria-label="Bens boodschap afspelen" hidden>▶</button></div>
+  const p=openPanel(`<div class="cinema-frame"><video id="v" src="assets/ben-tafelscene.mp4" poster="assets/table.jpg" muted playsinline preload="auto" tabindex="0" role="button" aria-label="Bens boodschap pauzeren"></video><button class="film-play" id="filmplay" aria-label="Bens boodschap afspelen" hidden>▶</button></div>
     <div class="row"><button class="btn ghost" id="relight" hidden>Bekijk de hint nog eens</button><button class="btn gold" id="next">Verder</button></div>`,'cinema');
   document.body.classList.add('camera-turn');
   const v=$('#v',p),play=$('#filmplay',p);
-  const resume=()=>{v.play().catch(()=>{if(v.isConnected && v.paused)play.hidden=false;});};
-  v.onplaying=()=>{play.hidden=true;v.setAttribute('aria-label','Bens boodschap pauzeren');};
-  v.onpause=()=>{play.hidden=false;v.setAttribute('aria-label','Bens boodschap afspelen');};
+  const voice=new Audio('assets/ben-tafelstem.mp3');voice.preload='auto';voice.volume=1;
+  let closed=false,native=false;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
+  function nativeVoice(){
+    if(closed||native)return;
+    native=true;voice.pause();const t=v.currentTime;
+    v.src='assets/ben-aan-tafel-met-stem.mp4';v.defaultMuted=false;v.muted=false;v.volume=1;
+    if(t>0)v.currentTime=t;
+    v.play().catch(()=>{if(!closed)play.hidden=false;});
+  }
+  function sync(){if(closed||native||!voice.seekable.length)return;const t=v.currentTime;
+    if(t>voice.seekable.start(0)&&t<voice.seekable.end(voice.seekable.length-1)&&Math.abs(voice.currentTime-t)>.55)voice.currentTime=t;}
+  function sound(){if(!native&&!closed&&v.currentTime<11)voice.play().catch(e=>{if(e.name!=='AbortError')nativeVoice();});}
+  const resume=()=>{sound();v.play().catch(e=>{if(e.name!=='AbortError'&&!closed&&v.paused){voice.pause();play.hidden=false;}});};
+  v.onplaying=()=>{sync(true);if(voice.paused)sound();play.hidden=true;v.setAttribute('aria-label','Bens boodschap pauzeren');};
+  v.onwaiting=()=>{if(!native)voice.pause();};
+  v.onpause=()=>{voice.pause();play.hidden=false;v.setAttribute('aria-label','Bens boodschap afspelen');};
+  v.onseeked=()=>{sync(true);if(!v.paused&&voice.paused)sound();};
+  v.onratechange=()=>{voice.playbackRate=v.playbackRate;};
+  voice.onerror=nativeVoice;
   const toggle=()=>{if(v.paused)resume();else v.pause();};
   v.onclick=toggle;play.onclick=resume;
   v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle();}};
-  const clean=()=>{v.ontimeupdate=null;v.onended=null;v.onpause=null;document.body.classList.remove('camera-turn');};
+  const clean=()=>{closed=true;voice.onerror=null;voice.pause();voice.removeAttribute('src');voice.load();v.ontimeupdate=v.onended=v.onpause=v.onwaiting=v.onplaying=v.onseeked=null;document.body.classList.remove('camera-turn');};
   onClose=clean;
-  v.ontimeupdate=()=>{if(v.currentTime>=10)$('#relight',p).hidden=false;};
-  v.onended=()=>{$('#relight',p).hidden=false;};
-  $('#relight',p).onclick=()=>{v.currentTime=9.9;resume();};
+  function pan(t){
+    const ratio=(v.clientWidth/v.clientHeight)/(4/3),stops=[[0,.5],[1.8,.40],[2.8,.52],[11.3,.52],[11.9,.18],[13.2,.18],[13.8,.285],[14.8,.285],[15.35,.82],[16.65,.82],[17.5,.52]];
+    let c=stops.at(-1)[1];
+    for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const [a,x]=stops[i-1],[b,y]=stops[i];let u=Math.max(0,(t-a)/(b-a));u=u*u*(3-2*u);c=x+(y-x)*u;break;}}
+    v.style.objectPosition=(ratio<1?100*Math.max(0,Math.min(1,(c-ratio/2)/(1-ratio))):50)+'% 52%';
+  }
+  v.ontimeupdate=()=>{pan(v.currentTime);if(v.currentTime>=11)$('#relight',p).hidden=false;};
+  v.onended=()=>{voice.pause();$('#relight',p).hidden=false;};
+  $('#relight',p).onclick=()=>{voice.pause();v.currentTime=11;resume();};
   $('#next',p).onclick=()=>{v.pause();closePanel();S.finale==='klaar'?openKistje():openFinale();};
   // Keep play() on the same trusted click as opening the finale, before any await or timer.
-  v.defaultMuted=false;v.muted=false;v.volume=1;resume();
+  resume();
 }
 function openKistje(){
   const p=openPanel(`<h2>Het kistje</h2><p class=\"lead\">Open het met de code. Staat het open?</p><div class=\"row\"><button class=\"btn gold\" id=\"ja\">Ja, open</button></div>`);
